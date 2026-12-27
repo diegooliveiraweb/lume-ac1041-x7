@@ -11,9 +11,13 @@ param(
 $ErrorActionPreference='Stop'
 $ProgressPreference='SilentlyContinue'
 $PSNativeCommandUseErrorActionPreference=$false
-$release='https://github.com/diegooliveiraweb/lume-ac1041-x7/releases/download/v1.0.0'
-$kitHash='42807d297958168f587a964a094265e9a5ad54c421dabe61157fabc9613c9317'
+$release='https://github.com/diegooliveiraweb/lume-ac1041-x7/releases/download/v1.1.0'
+$kitHash='ab2d92f400a9d58b5cc20237038d75445ec96d63fa7004e835219d6b1a79f5fb'
 $toolsHash='4fe305812db074cea32903a489d061eb4454cbc90a49e8fea677f4b7af764918'
+$filesId='me.zhanghai.android.files'
+$plusId='com.alphainventor.filemanager'
+$filesUrl='https://github.com/zhanghai/MaterialFiles/releases/download/v1.7.5/app-release-universal.apk'
+$filesHash='f2e7f028fbddf51d7ee90ace27a1ae4b247511e12514d1def6c9e52435feac40'
 $base=Join-Path $env:LOCALAPPDATA 'LumeAC1041'
 $runId=[guid]::NewGuid().ToString('N')
 $temp=Join-Path $base $runId
@@ -257,6 +261,32 @@ function Restart-Projector {
     } while ((Get-Date) -lt $limit)
     throw 'Nao consegui reconectar. Confira o IP e execute novamente o mesmo comando.'
 }
+function Test-NeedsFileManager {
+    # List package IDs instead of assuming that Play Store apps have a single APK.
+    $packages=(Invoke-Device 'pm list packages --user 0') -split '\r?\n'
+    if ("package:$plusId" -in $packages) {
+        Write-Host 'Arquivos + ja instalado. Preservando sem instalar outro gerenciador.'
+        if ($plusId -notin $enabled) {Write-Warning 'Arquivos + esta desativado no Android.'}
+        return $false
+    }
+    if ("package:$filesId" -in $packages) {
+        Write-Host 'Material Files ja instalado. Mantendo a versao existente.'
+        if ($filesId -notin $enabled) {Write-Warning 'Material Files esta desativado no Android.'}
+        return $false
+    }
+    Write-Host 'Gerenciador de arquivos: instalar Material Files 1.7.5.'
+    return $true
+}
+function Install-FileManager {
+    # Download only from the upstream release. Do not replace an existing app or grant permissions.
+    $path=Join-Path $temp 'MaterialFiles-1.7.5.apk'
+    Get-CheckedFile $filesUrl $path $filesHash
+    $answer=Invoke-Bridge @('-s',$device,'install','-R',$path)
+    if ($answer -notmatch 'Success' -or (Get-InstalledHash $filesId) -ne $filesHash) {
+        throw 'Nao foi possivel validar o Material Files instalado.'
+    }
+    Write-Host 'Material Files instalado e verificado. Autorize o acesso aos arquivos no primeiro uso.'
+}
 function Install-Applications {
     foreach ($id in $apps.Keys) {
         $file=$apps[$id]
@@ -325,7 +355,7 @@ try {
     [Net.ServicePointManager]::SecurityProtocol=$previousTLS -bor [Net.SecurityProtocolType]::Tls12
     Add-Type -AssemblyName System.IO.Compression.FileSystem
     New-Item -ItemType Directory -Path $temp -Force | Out-Null
-    Write-Host "Lume para AC1041-X7 | v1.0.0 | $Modo"
+    Write-Host "Lume para AC1041-X7 | v1.1.0 | $Modo"
     $adb=Get-BridgePath
     $device=Find-Projector
     Test-Projector
@@ -336,11 +366,11 @@ try {
     $hasher.Dispose()
     $backup=Join-Path $base ("perfil-"+$unit.Substring(0,16)+".json")
     if (!$Pacote) {
-        $Pacote="$base\Lume-AC1041-X7-1.0.0.zip"
+        $Pacote="$base\Lume-AC1041-X7-1.1.0.zip"
         if (Test-Path -LiteralPath $Pacote) {
             if ((Get-FileHash -LiteralPath $Pacote).Hash -ne $kitHash) {$Pacote="$temp\download.zip"}
         }
-        Get-CheckedFile "$release/Lume-AC1041-X7-1.0.0.zip" $Pacote $kitHash
+        Get-CheckedFile "$release/Lume-AC1041-X7-1.1.0.zip" $Pacote $kitHash
     }
     $Pacote=(Resolve-Path -LiteralPath $Pacote).Path
     if ((Get-FileHash -LiteralPath $Pacote).Hash -ne $kitHash) {throw 'Pacote invalido. Confira o SHA-256.'}
@@ -355,6 +385,7 @@ try {
     $dnsGranted=Test-DnsGrant
     $current=Get-Profile
     $enabled=@(Get-EnabledPackages)
+    $needsFiles=$Modo -ne 'Restaurar' -and (Test-NeedsFileManager)
     $launcher=Get-DeviceHome
     $locale=Invoke-Device 'getprop persist.sys.locale'
     if ($locale -notmatch '^[a-zA-Z0-9-]{2,40}$') {throw 'Idioma inesperado. Defina um idioma em Configuracoes e tente de novo.'}
@@ -385,6 +416,7 @@ try {
     $saved=Get-Content -LiteralPath $backup -Raw -Encoding UTF8 | ConvertFrom-Json
     if ($saved.unit -ne $unit -or $saved.version -ne 1) {throw 'Backup inconsistente.'}
     Write-Host "Perfil original salvo localmente em $backup"
+    if ($needsFiles) {Install-FileManager}
     Install-Applications
     Set-Overlays $missing 'instalar'
     if (@(Get-MissingOverlays).Count) {throw 'Falha na verificacao das traducoes.'}

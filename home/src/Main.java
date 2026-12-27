@@ -472,7 +472,9 @@ public class Main extends Activity {
             launch(
                 lib.index.containsKey("com.alphainventor.filemanager")
                     ? "com.alphainventor.filemanager"
-                    : "com.kystar.projector.explorer"));
+                    : lib.index.containsKey("me.zhanghai.android.files")
+                        ? "me.zhanghai.android.files"
+                        : "com.kystar.projector.explorer"));
     quick(4, "Controle Wi-Fi", R.drawable.controle, () -> launch("br.lume.projetor"));
   }
 
