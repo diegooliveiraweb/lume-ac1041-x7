@@ -1,0 +1,60 @@
+function Get-BridgePath {return 'simulado'}
+function Start-Sleep {}
+function Invoke-Bridge([string[]]$Params,[switch]$Tolerate) {
+    $nl=[Environment]::NewLine
+    if ($Params[0] -eq 'devices') {return "PHONE device model:SM_A576B"+$nl+"TEST device model:AC1041_X7"}
+    if ($Params[1] -ne 'TEST') {throw 'Alvo errado'}
+    if ($Params[2] -eq 'install') {
+        $mock.files[[IO.Path]::GetFileName($Params[4])]=1
+        return 'Success'
+    }
+    if ($Params[2] -eq 'reboot') {$mock.boots++;return ''}
+    if ($Params[2] -eq 'push') {return ''}
+    if ($Params[2] -ne 'shell') {throw 'ADB inesperado'}
+    $c=$Params[3]
+    switch -Regex ($c) {
+        '^getprop ro.product.model;' {return (@($mock.model,'Hi3751V350','armeabi-v7a','28','KSD.FJ350.ZX.PT.240509','1') -join $nl)}
+        '^getprop sys.boot_completed' {return '1'}
+        '^getprop ro.serialno' {return 'TEST'}
+        '^getprop persist.sys.locale' {return $mock.locale}
+        '^setprop persist.sys.locale (.+)' {$mock.locale=$Matches[1];return ''}
+        '^id -u|^am get-current-user' {return '0'}
+        '^pm path com.kystar.projector.settings' {return 'package:/system/app/KsdSettings/KsdSettings.apk'}
+        '^pm path com.kystar.projector.test.facteory' {return 'package:/system/priv-app/FactoryTest/FactoryTest.apk'}
+        '^pm path (.+)' {
+            $f=$apps[$Matches[1]]
+            if ($mock.files[$f]) {return "package:/data/app/$f"}
+            return ''
+        }
+        '^sha256sum (.+)' {
+            $file=$Matches[1]
+            if ($targetHashes[$file]) {return $targetHashes[$file]+'  apk'}
+            return (Get-LocalHash ($file.Split('/')[-1]))+'  file'
+        }
+        '^cat /sys/class/input' {return 'Hi mouse Hi keyboard'}
+        '^df ' {return 'root 123456 2000 110000 2% /'}
+        '^cmd package resolve' {return $mock.home}
+        '^cmd package set-home-activity --user 0 (.+)' {$mock.home=$Matches[1];return 'Success'}
+        '^cmd overlay list' {
+            if (!$mock.overlays) {return ''}
+            return (($overlays.Values | ForEach-Object {"[x] com.codex.kystar.$_.ptbr"}) -join $nl)
+        }
+        '^if test -e /vendor/overlay/(\w+);' {
+            if (!$mock.overlays) {return 'ausente'}
+            return (Get-LocalHash (Get-OverlayFile $Matches[1]))+'  apk'
+        }
+        '^sh /data/local/tmp/.+/overlays.sh (\w+) ' {$mock.overlays=$Matches[1] -eq 'instalar'; return ''}
+        '^pm grant ' {$mock.granted=$true;return ''}
+        '^dumpsys package com.codex.projectordns' {if ($mock.granted) {return 'WRITE_SECURE_SETTINGS: granted=true'};return ''}
+        '^pm list packages -e' {return (($mock.enabled | ForEach-Object {"package:$_"}) -join $nl)}
+        '^pm disable-user --user 0 (.+)' {$mock.enabled=@($mock.enabled | Where-Object {$_ -ne $Matches[1]});return ''}
+        '^pm enable --user 0 (.+)' {$mock.enabled+=@($Matches[1]);return ''}
+        '^settings get (.+)' {if($mock.prefs.ContainsKey($Matches[1])){return $mock.prefs[$Matches[1]]};return 'null'}
+        '^settings put (\w+ \w+) (\S+)' {$mock.prefs[$Matches[1]]=$Matches[2];return ''}
+        '^settings delete (.+)' {$mock.prefs.Remove($Matches[1]);return ''}
+        '^dumpsys window' {return 'br.lume.home/br.lume.home.Main'}
+        '^pidof ' {return '2345'}
+        '^grep |^input keyevent 3|^mkdir |^rm -f /data/local/tmp/' {return ''}
+        default {throw "Comando inesperado: $c"}
+    }
+}

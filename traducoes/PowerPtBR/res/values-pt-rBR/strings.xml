@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="title_ble_speaker">Caixa Bluetooth</string>
+    <string name="title_shutdown">Desligar</string>
+    <string name="title_reboot">Reiniciar</string>
+    <string name="title_shutdown_schedule">Temporizador</string>
+    <string name="shutdonw_schedule_minutes">%d min</string>
+    <string name="shutdonw_schedule_minutes_set_success">O projetor será desligado em %d minutos.</string>
+</resources>

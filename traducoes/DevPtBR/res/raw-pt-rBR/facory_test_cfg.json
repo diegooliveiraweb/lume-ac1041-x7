@@ -1,0 +1,6 @@
+ [
+        {
+            "title": "Teste de fábrica",
+            "action": "net.kystar.project.FACTORY_TEST"
+        }
+ ]

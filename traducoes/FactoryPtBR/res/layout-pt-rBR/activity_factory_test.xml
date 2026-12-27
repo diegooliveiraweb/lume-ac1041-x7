@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout android:gravity="center" android:orientation="vertical" android:layout_width="match_parent" android:layout_height="match_parent"
+  xmlns:android="http://schemas.android.com/apk/res/android">
+    <TextView android:textSize="36.0sp" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Teste de fábrica" />
+    <LinearLayout android:orientation="horizontal" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="8dp">
+ <TextView android:text="MAC Ethernet" android:textSize="20sp" android:layout_marginRight="12dp" android:layout_width="wrap_content" android:layout_height="wrap_content"/>
+ <FrameLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:clipChildren="true">
+ <TextView android:id="@*com.kystar.projector.test.facteory:id/eth_mac" android:fontFamily="monospace" android:textSize="20sp" android:layout_marginLeft="-88sp" android:layout_width="wrap_content" android:layout_height="wrap_content"/>
+ </FrameLayout></LinearLayout>
+    <LinearLayout android:orientation="horizontal" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="8dp">
+ <TextView android:text="MAC Wi-Fi" android:textSize="20sp" android:layout_marginRight="12dp" android:layout_width="wrap_content" android:layout_height="wrap_content"/>
+ <FrameLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:clipChildren="true">
+ <TextView android:id="@*com.kystar.projector.test.facteory:id/wifi_mac" android:fontFamily="monospace" android:textSize="20sp" android:layout_marginLeft="-88sp" android:layout_width="wrap_content" android:layout_height="wrap_content"/>
+ </FrameLayout></LinearLayout>
+    <TextView android:id="@*com.kystar.projector.test.facteory:id/product_version" android:visibility="gone" android:layout_width="wrap_content" android:layout_height="wrap_content" />
+    <LinearLayout android:orientation="horizontal" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="8dp">
+ <TextView android:text="Versão do software" android:textSize="20sp" android:layout_marginRight="12dp" android:layout_width="wrap_content" android:layout_height="wrap_content"/>
+ <FrameLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:clipChildren="true">
+ <TextView android:id="@*com.kystar.projector.test.facteory:id/app_version" android:fontFamily="monospace" android:textSize="20sp" android:layout_marginLeft="-100sp" android:layout_width="wrap_content" android:layout_height="wrap_content"/>
+ </FrameLayout></LinearLayout>
+    <Space android:layout_width="0.0dp" android:layout_height="0.0dp" android:layout_weight="1.0" />
+    <LinearLayout android:orientation="horizontal" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginBottom="20.0dp">
+        <Button android:textAllCaps="false" android:textSize="18sp" android:visibility="gone" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Teste da placa" android:onClick="testPcba" />
+        <Button android:textAllCaps="false" android:textSize="18sp" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Verificar pixels" android:onClick="checkScreen" />
+        <Button android:textAllCaps="false" android:textSize="18sp" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Teste de duração" android:onClick="testAging" />
+        <Button android:textAllCaps="false" android:textSize="18sp" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Teste completo" android:onClick="testAll" />
+        <Button android:textAllCaps="false" android:textSize="18sp" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Teste manual" android:onClick="testManual" />
+        <Button android:textAllCaps="false" android:textSize="18sp" android:id="@*com.kystar.projector.test.facteory:id/cam_pos" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Calibração" android:onClick="camPos" />
+        <Button android:textAllCaps="false" android:textSize="18sp" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Tela inicial" android:onClick="goHome" />
+    </LinearLayout>
+</LinearLayout>

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<PreferenceScreen android:title="Opções do desenvolvedor"
+  xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto">
+    <SwitchPreference android:persistent="true" android:title="Ativar opções do desenvolvedor" android:key="development_settings_enabled" />
+    <SwitchPreference android:persistent="true" android:title="Depuração USB" android:key="adb_enabled" />
+    <com.kystar.projector.settings.preference.MorePreference android:title="Lista de aplicativos" android:fragment="com.kystar.projector.settings.ui.AppListFragment" />
+    <PreferenceCategory android:title="Atalhos" android:key="factory" />
+</PreferenceScreen>
