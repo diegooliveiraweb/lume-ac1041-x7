@@ -1,14 +1,14 @@
 # Lume para AC1041-X7
 
-Personalize o projetor com um comando no PowerShell. O kit inclui **Lume Home 1.2.0**, [controle Wi-Fi 1.4.1](https://github.com/diegooliveiraweb/lume-projetor), cinco traduções para português do Brasil, Configurar DNS e um perfil de 22 ajustes.
+Personalize o projetor com um comando no PowerShell. O kit inclui **Lume Home 1.2.1**, [controle Wi-Fi 1.4.1](https://github.com/diegooliveiraweb/lume-projetor), cinco traduções para português do Brasil, Configurar DNS e um perfil de 22 ajustes.
 
-[Baixar o kit](https://github.com/diegooliveiraweb/lume-ac1041-x7/releases/tag/v1.0.0) · [Revisar o instalador](https://raw.githubusercontent.com/diegooliveiraweb/lume-ac1041-x7/e63a2904e76819568edc43e369ce00114d64e36d/Instalar.ps1) · [Ver os ajustes](docs/PERFIL.md) · [Controle para Android](https://github.com/diegooliveiraweb/lume-projetor/releases/download/v1.4.1/Lume-Android.apk)
+[Baixar o kit](https://github.com/diegooliveiraweb/lume-ac1041-x7/releases/tag/v1.1.0) · [Revisar o instalador](https://raw.githubusercontent.com/diegooliveiraweb/lume-ac1041-x7/6f887f2bf76340d1456a3616cf06711522578fc8/Instalar.ps1) · [Ver os ajustes](docs/PERFIL.md) · [Controle para Android](https://github.com/diegooliveiraweb/lume-projetor/releases/download/v1.4.1/Lume-Android.apk)
 
 ![Lume Home na aba Personalizar, no AC1041-X7](docs/temas.png)
 
 ## Antes de instalar
 
-**Exclusivo para AC1041-X7 com Android 9 e firmware KSD.FJ350.ZX.PT.240509.** Exige acesso ADB root já disponível no firmware. O instalador confere o modelo, a versão e os arquivos de destino. Aplica as personalizações sobre o sistema instalado. Não inclui imagens de recuperação, contas, senhas, calibração ou aplicativos de terceiros.
+**Exclusivo para AC1041-X7 com Android 9 e firmware KSD.FJ350.ZX.PT.240509.** Exige acesso ADB root já disponível no firmware. O instalador confere o modelo, a versão e os arquivos de destino. Aplica as personalizações sobre o sistema instalado. O ZIP não inclui imagens de recuperação, contas, senhas, calibração ou APKs de terceiros. O gerenciador de arquivos é baixado separadamente quando necessário.
 
 O instalador grava traduções em `/vendor/overlay`, define o Lume Home como tela inicial e pode reiniciar o projetor. Mantenha a energia estável. Alterações nessa partição podem afetar a inicialização e atualizações do fabricante.
 
@@ -17,10 +17,10 @@ O instalador grava traduções em `/vendor/overlay`, define o Lume Home como tel
 ## Instalar com um comando
 
 1. Conecte o PC e o projetor à mesma rede de confiança. No projetor, habilite a depuração ADB pela rede nas opções do desenvolvedor e confira o IPv4 nas configurações de Wi-Fi. Uma conexão ADB USB já autorizada também funciona.
-2. Abra o Windows PowerShell 5.1 ou PowerShell 7 como usuário comum em um Windows com `curl.exe` e execução de scripts permitida. [Confira o código](https://raw.githubusercontent.com/diegooliveiraweb/lume-ac1041-x7/e63a2904e76819568edc43e369ce00114d64e36d/Instalar.ps1) e cole a linha inteira.
+2. Abra o Windows PowerShell 5.1 ou PowerShell 7 como usuário comum em um Windows com `curl.exe` e execução de scripts permitida. [Confira o código](https://raw.githubusercontent.com/diegooliveiraweb/lume-ac1041-x7/6f887f2bf76340d1456a3616cf06711522578fc8/Instalar.ps1) e cole a linha inteira.
 
 ```powershell
-$p=Join-Path $env:TEMP 'Lume-X7.ps1'; curl.exe -fsSL 'https://raw.githubusercontent.com/diegooliveiraweb/lume-ac1041-x7/e63a2904e76819568edc43e369ce00114d64e36d/Instalar.ps1' -o $p; if($LASTEXITCODE -eq 0 -and (Get-FileHash $p).Hash -eq '185F27B92F94ADA3B14936D7701E7C0D0FD1840C2C7F1DAFEA5DA005B620FC72'){ & $p }else{ throw 'Falha ao verificar o instalador' }
+$p=Join-Path $env:TEMP 'Lume-X7.ps1'; curl.exe -fsSL 'https://raw.githubusercontent.com/diegooliveiraweb/lume-ac1041-x7/6f887f2bf76340d1456a3616cf06711522578fc8/Instalar.ps1' -o $p; if($LASTEXITCODE -eq 0 -and (Get-FileHash $p).Hash -eq 'D9FB6C59A09B64F423A4D7558B31FE7716A95FC9AA581492E5B05A4B051C7461'){ & $p }else{ throw 'Falha ao verificar o instalador' }
 ```
 
 3. Se o projetor ainda não estiver conectado por ADB, informe o IP quando solicitado. A porta padrão é 5555. Autorize o PC no projetor e aguarde a mensagem de conclusão.
@@ -33,7 +33,7 @@ O comando usa uma revisão fixa e verifica o SHA-256 antes de executar. O instal
 O modo abaixo verifica o pacote e mostra as mudanças previstas sem escrever no projetor.
 
 ```powershell
-$p=Join-Path $env:TEMP 'Lume-X7.ps1'; curl.exe -fsSL 'https://raw.githubusercontent.com/diegooliveiraweb/lume-ac1041-x7/e63a2904e76819568edc43e369ce00114d64e36d/Instalar.ps1' -o $p; if($LASTEXITCODE -eq 0 -and (Get-FileHash $p).Hash -eq '185F27B92F94ADA3B14936D7701E7C0D0FD1840C2C7F1DAFEA5DA005B620FC72'){ & $p -Modo Verificar }else{ throw 'Falha ao verificar o instalador' }
+$p=Join-Path $env:TEMP 'Lume-X7.ps1'; curl.exe -fsSL 'https://raw.githubusercontent.com/diegooliveiraweb/lume-ac1041-x7/6f887f2bf76340d1456a3616cf06711522578fc8/Instalar.ps1' -o $p; if($LASTEXITCODE -eq 0 -and (Get-FileHash $p).Hash -eq 'D9FB6C59A09B64F423A4D7558B31FE7716A95FC9AA581492E5B05A4B051C7461'){ & $p -Modo Verificar }else{ throw 'Falha ao verificar o instalador' }
 ```
 
 ### Preservar DNS e apps ativos
@@ -41,8 +41,16 @@ $p=Join-Path $env:TEMP 'Lume-X7.ps1'; curl.exe -fsSL 'https://raw.githubusercont
 Para aplicar as demais personalizações e manter os apps existentes ativos, inclusive o EShare, sem mudar o DNS, use esta variante.
 
 ```powershell
-$p=Join-Path $env:TEMP 'Lume-X7.ps1'; curl.exe -fsSL 'https://raw.githubusercontent.com/diegooliveiraweb/lume-ac1041-x7/e63a2904e76819568edc43e369ce00114d64e36d/Instalar.ps1' -o $p; if($LASTEXITCODE -eq 0 -and (Get-FileHash $p).Hash -eq '185F27B92F94ADA3B14936D7701E7C0D0FD1840C2C7F1DAFEA5DA005B620FC72'){ & $p -ManterDNS -ManterApps }else{ throw 'Falha ao verificar o instalador' }
+$p=Join-Path $env:TEMP 'Lume-X7.ps1'; curl.exe -fsSL 'https://raw.githubusercontent.com/diegooliveiraweb/lume-ac1041-x7/6f887f2bf76340d1456a3616cf06711522578fc8/Instalar.ps1' -o $p; if($LASTEXITCODE -eq 0 -and (Get-FileHash $p).Hash -eq 'D9FB6C59A09B64F423A4D7558B31FE7716A95FC9AA581492E5B05A4B051C7461'){ & $p -ManterDNS -ManterApps }else{ throw 'Falha ao verificar o instalador' }
 ```
+
+## Gerenciador de arquivos
+
+Na versão 1.1.0, o instalador preserva o [Gerenciador de Arquivos +](https://www.alphainventor.com/file-manager-plus) se já estiver instalado. Também respeita uma instalação existente do Material Files. Se nenhum dos dois estiver presente, baixa automaticamente o [Material Files 1.7.5](https://github.com/zhanghai/MaterialFiles/releases/tag/v1.7.5) do GitHub do desenvolvedor, confere o SHA-256 e instala o APK no projetor. Reserve cerca de 14 MB de download adicional nesse caso.
+
+Abra **Acesso rápido → Arquivos**. O Lume Home dá preferência ao Arquivos +, seguido do Material Files e do explorador USB da Kystar. Na primeira abertura, autorize o acesso ao armazenamento se o app solicitar. Se o gerenciador já estiver instalado e desativado, o instalador avisa e mantém sua escolha.
+
+Os modos de verificação e restauração não baixam o Material Files. A restauração mantém os aplicativos instalados.
 
 ## Usar o Lume Home
 
@@ -62,7 +70,7 @@ O controle inclui setas, OK prolongado, mouse, touchpad, teclado, foco, Bluetoot
 No mesmo PC e usuário Windows, execute esta linha. O backup inicial fica em `%LOCALAPPDATA%\LumeAC1041\perfil-*.json`. Guarde esse arquivo.
 
 ```powershell
-$p=Join-Path $env:TEMP 'Lume-X7.ps1'; curl.exe -fsSL 'https://raw.githubusercontent.com/diegooliveiraweb/lume-ac1041-x7/e63a2904e76819568edc43e369ce00114d64e36d/Instalar.ps1' -o $p; if($LASTEXITCODE -eq 0 -and (Get-FileHash $p).Hash -eq '185F27B92F94ADA3B14936D7701E7C0D0FD1840C2C7F1DAFEA5DA005B620FC72'){ & $p -Modo Restaurar }else{ throw 'Falha ao verificar o instalador' }
+$p=Join-Path $env:TEMP 'Lume-X7.ps1'; curl.exe -fsSL 'https://raw.githubusercontent.com/diegooliveiraweb/lume-ac1041-x7/6f887f2bf76340d1456a3616cf06711522578fc8/Instalar.ps1' -o $p; if($LASTEXITCODE -eq 0 -and (Get-FileHash $p).Hash -eq 'D9FB6C59A09B64F423A4D7558B31FE7716A95FC9AA581492E5B05A4B051C7461'){ & $p -Modo Restaurar }else{ throw 'Falha ao verificar o instalador' }
 ```
 
 Esse modo reaplica os ajustes salvos, reativa os componentes anteriores, retorna ao launcher anterior quando disponível e remove as traduções adicionadas pelo kit. Mantém os aplicativos, suas versões e os pareamentos. Não restaura o firmware inteiro. Consulte as [condições de restauração](docs/PERFIL.md).

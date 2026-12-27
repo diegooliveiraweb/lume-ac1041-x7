@@ -12,11 +12,14 @@ O instalador confere o modelo AC1041-X7, o dispositivo Hi3751V350, a ABI armeabi
 
 | Componente | Função |
 | --- | --- |
-| Lume Home 1.2.0 | Tela inicial, favoritos, relógio, fundos e atalhos para as funções Kystar |
+| Lume Home 1.2.1 | Tela inicial, favoritos, relógio, fundos e atalhos para as funções Kystar |
 | Lume Projetor 1.4.1 | Receptor do controle, interface web e cópia do app para celular |
 | Lume Android 1.4.1 | Instalação opcional no celular Android 8 ou posterior |
+| [Material Files 1.7.5](https://github.com/zhanghai/MaterialFiles/releases/tag/v1.7.5) | Download oficial separado apenas na ausência do Arquivos + e do Material Files no perfil principal. O instalador não concede permissões de armazenamento |
 | Configurar DNS | Utilitário instalado como aplicativo Android com a permissão WRITE_SECURE_SETTINGS concedida por ADB. Não é necessário gravar em /system |
 | KsdSettingsPtBR, DevPtBR, FactoryPtBR, PowerPtBR, BluetoothPtBR | Sobreposições de recursos para Configurações, Opções do desenvolvedor, Teste de fábrica, Energia e Bluetooth |
+
+O APK universal do Material Files usa o pacote `me.zhanghai.android.files` e o SHA-256 `f2e7f028fbddf51d7ee90ace27a1ae4b247511e12514d1def6c9e52435feac40`. Ao fornecer o ZIP local, ainda é necessário acesso ao GitHub se o gerenciador estiver ausente. O modo de verificação informa se haverá instalação.
 
 O instalador confere as cópias temporárias das traduções antes de remontar /vendor, usa um arquivo temporário para cada APK, confere os bytes, aplica o contexto de segurança, sincroniza e volta a partição para somente leitura. Uma falha de energia ou desconexão pode exigir intervenção. Não desligue o projetor durante a gravação.
 
@@ -63,7 +66,7 @@ A restauração precisa do mesmo PC, arquivo e projetor. O launcher anterior dev
 O instalador funciona em Windows PowerShell 5.1 e PowerShell 7. O teste abaixo usa uma simulação em memória, com um ZIP local da publicação. Execute na pasta do repositório.
 
 ```powershell
-./testes/Simular.ps1 -Pacote ./Lume-AC1041-X7-1.0.0.zip
+./testes/Simular.ps1 -Pacote ./Lume-AC1041-X7-1.1.0.zip
 ```
 
 Para compilar o launcher, use PowerShell 7, JDK 17 ou posterior, Android SDK 34 e Build Tools 35.0.0 com `./home/build.ps1`. Uma chave criada localmente não substitui a assinatura dos aplicativos publicados.
