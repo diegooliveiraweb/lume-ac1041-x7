@@ -50,8 +50,31 @@ public class Main extends Activity {
     pressed = null;
   }
 
+  boolean resumed, blackScreen;
+  Intent pendingLaunch;
+  final Runnable reveal = this::resetDisplay;
+
+  // Only the launcher's own window changes. Keep focus and the order of favorites intact.
+  void resetDisplay() {
+    handler.removeCallbacks(reveal);
+    pendingLaunch = null;
+    blackScreen = false;
+    root.setKeepScreenOn(false);
+    root.invalidate();
+  }
+
+  void startBlackScreen() {
+    cancelKey();
+    blackScreen = true;
+    root.setKeepScreenOn(true);
+    root.invalidate();
+    handler.postDelayed(reveal, TimeUnit.MINUTES.toMillis(30));
+  }
+
   @Override
   protected void onPause() {
+    resumed = false;
+    resetDisplay();
     cancelKey();
     super.onPause();
   }
@@ -71,26 +94,21 @@ public class Main extends Activity {
     super.onCreate(state);
     prefs = getSharedPreferences("home", MODE_PRIVATE);
     scale = getResources().getDisplayMetrics().widthPixels / 1920f;
-    root = frame();
+    root =
+        new FrameLayout(this) {
+          @Override
+          protected void dispatchDraw(Canvas canvas) {
+            // Explicitly repaint every pixel. Skipping a transparent root can retain old buffers.
+            if (!resumed || blackScreen || pendingLaunch != null) canvas.drawColor(Color.BLACK);
+            else super.dispatchDraw(canvas);
+          }
+        };
+    root.setClipChildren(false);
+    root.setClipToPadding(false);
     root.setBackgroundColor(0xff080f19);
     backdrop = new ImageView(this);
     backdrop.setScaleType(ImageView.ScaleType.CENTER_CROP);
     put(root, backdrop, 0, 0, 1920, 1080);
-    View shade = new View(this);
-    shade.setBackground(
-        new GradientDrawable(
-            GradientDrawable.Orientation.TOP_BOTTOM,
-            new int[] {
-              0xa6040a13,
-              0x08040a13,
-              0x00040a13,
-              0x0c040a13,
-              0x45040a13,
-              0xd1060c16,
-              0xf2070d16,
-              0xff070d16
-            }));
-    put(root, shade, 0, 0, 1920, 1080);
     veil = new View(this);
     put(root, veil, 0, 0, 1920, 1080);
     content = frame();
@@ -112,6 +130,8 @@ public class Main extends Activity {
   @Override
   protected void onResume() {
     super.onResume();
+    resumed = true;
+    resetDisplay();
     if (!getIntent().hasCategory(Intent.CATEGORY_HOME) || SystemClock.elapsedRealtime() > 150000L)
       return;
     int boot = Settings.Global.getInt(getContentResolver(), "boot_count", -1);
@@ -184,12 +204,17 @@ public class Main extends Activity {
   @Override
   public void onNewIntent(Intent i) {
     super.onNewIntent(i);
+    resetDisplay();
     setIntent(i);
     if (lib != null) render(0, 1, 0);
   }
 
   @Override
   public void onBackPressed() {
+    if (blackScreen || pendingLaunch != null) {
+      resetDisplay();
+      return;
+    }
     if (layer != null) {
       dismiss();
       return;
@@ -220,11 +245,10 @@ public class Main extends Activity {
     p.addView(v, params);
   }
 
-  GradientDrawable box(int color, int radius, int stroke, int border) {
+  GradientDrawable box(int color, int radius) {
     GradientDrawable g = new GradientDrawable();
     g.setColor(color);
     g.setCornerRadius(px(radius));
-    if (stroke > 0) g.setStroke(Math.max(1, px(stroke)), border);
     return g;
   }
 
@@ -252,7 +276,8 @@ public class Main extends Activity {
   }
 
   class ButtonBox extends FrameLayout {
-    int row, col, w, h, radius;
+    int row, col;
+    final View marker;
     Runnable click, hold;
     App app;
     FrameLayout surface;
@@ -268,10 +293,7 @@ public class Main extends Activity {
         String desc,
         Runnable run) {
       super(Main.this);
-      w = width;
-      h = height;
       row = line;
-      radius = r;
       click = run;
       if (line == -1) {
         col = actions.size();
@@ -282,15 +304,19 @@ public class Main extends Activity {
         rows.get(line).add(this);
       }
       setClipChildren(false);
+      setDefaultFocusHighlightEnabled(false);
       setFocusableInTouchMode(true);
       setFocusable(true);
       setContentDescription(desc);
       setClickable(true);
       put(panel, this, x - 10, y - 10, width + 20, height + 20);
       surface = frame();
-      surface.setBackground(box(0x00ffffff, r, 0, 0));
+      surface.setBackground(box(0x00ffffff, r));
       surface.setClipToOutline(true);
       put(this, surface, 10, 10, width, height);
+      marker = new View(Main.this);
+      int length = Math.min(90, width / 2);
+      put(this, marker, 10 + (width - length) / 2, height + 15, length, 6);
       setOnClickListener(
           v -> {
             if (swap >= 0) {
@@ -335,7 +361,7 @@ public class Main extends Activity {
     }
 
     void paint(boolean active) {
-      setBackground(active ? box(0, radius + 10, 5, swap >= 0 ? PEACH : WHITE) : null);
+      marker.setBackground(active ? box(swap >= 0 ? PEACH : WHITE, 3) : null);
       float zoom = active && app != null ? 1.035f : 1f;
       animate().scaleX(zoom).scaleY(zoom).setDuration(130).start();
     }
@@ -375,7 +401,7 @@ public class Main extends Activity {
       int tint = i == tab ? INK : WHITE;
       tabIcons[i].setColorFilter(tint);
       tabNames[i].setTextColor(tint);
-      rows.get(0).get(i).surface.setBackground(box(i == tab ? WHITE : 0, 34, 0, 0));
+      rows.get(0).get(i).surface.setBackground(box(i == tab ? WHITE : 0, 34));
     }
     veil.setBackgroundColor(tab == 0 ? 0 : tab == 1 ? 0xba060b14 : 0x65060b14);
     if (tab == 0) home();
@@ -390,7 +416,7 @@ public class Main extends Activity {
     int[] ids = {R.drawable.inicio, R.drawable.apps, R.drawable.sliders}, widths = {162, 221, 237};
     int x = 636;
     View bar = new View(this);
-    bar.setBackground(box(0x780d1622, 45, 1, 0x38ffffff));
+    bar.setBackground(box(0x780d1622, 45));
     put(content, bar, x - 9, 47, 654, 84);
     for (int i = 0; i < 3; i++) {
       int color = i == screen ? INK : WHITE;
@@ -454,7 +480,7 @@ public class Main extends Activity {
                 page = 0;
                 render(1, 1, 0);
               });
-      b.surface.setBackground(box(0x4affffff, 22, 2, 0x66ffffff));
+      b.surface.setBackground(box(0x4affffff, 22));
       icon(b.surface, R.drawable.add, 109, 32, 45, WHITE);
       label(b.surface, "Adicionar", 0, 87, CARD, 36, 25, WHITE, true).setGravity(Gravity.CENTER);
     }
@@ -480,7 +506,7 @@ public class Main extends Activity {
 
   void quick(int i, String s, int id, Runnable click) {
     ButtonBox b = button(2, LEFT + 346 * i, 900, 324, 103, 23, s, click);
-    b.surface.setBackground(box(0x19ffffff, 23, 1, 0x34ffffff));
+    b.surface.setBackground(box(0xd017202d, 23));
     int x = i == 4 ? 40 : 62;
     icon(b.surface, id, x, 32, 39, WHITE);
     label(b.surface, s, x + 57, 0, 324 - x - 62, 103, 28, WHITE, true);
@@ -542,18 +568,7 @@ public class Main extends Activity {
         bg = 0xff143b3b;
         break;
     }
-    GradientDrawable g =
-        new GradientDrawable(
-            GradientDrawable.Orientation.TL_BR,
-            new int[] {
-              bg,
-              Color.rgb(
-                  (int) (Color.red(bg) * .68),
-                  (int) (Color.green(bg) * .68),
-                  (int) (Color.blue(bg) * .74))
-            });
-    g.setCornerRadius(px(22));
-    p.setBackground(g);
+    p.setBackground(box(bg, 22));
     ImageView im = new ImageView(this);
     if (a.banner != null) {
       im.setImageBitmap(a.banner);
@@ -561,19 +576,16 @@ public class Main extends Activity {
       put(p, im, 0, 0, CARD, HEIGHT);
     } else {
       im.setImageBitmap(a.icon);
-      im.setBackground(box(0, 17, 0, 0));
+      im.setBackground(box(0, 17));
       im.setClipToOutline(true);
       if (screen == 0) {
         put(p, im, 92, 17, 79, 79);
         label(p, a.title, 9, 101, CARD - 18, 36, 26, WHITE, true).setGravity(Gravity.CENTER);
       } else put(p, im, 84, 26, 95, 95);
     }
-    View edge = new View(this);
-    edge.setBackground(box(0, 22, 1, 0x29ffffff));
-    put(p, edge, 0, 0, CARD, HEIGHT);
     if (screen == 1 && lib.fav.contains(a)) {
       FrameLayout badge = frame();
-      badge.setBackground(box(0xd0101824, 20, 0, 0));
+      badge.setBackground(box(0xd0101824, 20));
       put(p, badge, 211, 11, 40, 40);
       icon(badge, R.drawable.star, 8, 8, 24, PEACH);
     }
@@ -597,7 +609,7 @@ public class Main extends Activity {
                 wallpaper(n);
                 render(2, 1, n);
               });
-      if (i == 2) b.surface.setBackground(box(0xff161e34, 24, 1, 0x55ffffff));
+      if (i == 2) b.surface.setBackground(box(0xff161e34, 24));
       else {
         ImageView im = new ImageView(this);
         put(b.surface, im, 0, 0, 328, 185);
@@ -612,21 +624,26 @@ public class Main extends Activity {
               }
             });
       }
-      View fade = new View(this);
-      fade.setBackground(
-          new GradientDrawable(
-              GradientDrawable.Orientation.TOP_BOTTOM, new int[] {0x00081018, 0xe0081018}));
-      put(b.surface, fade, 0, 60, 328, 125);
+      View caption = new View(this);
+      caption.setBackgroundColor(0xbd081018);
+      put(b.surface, caption, 0, 105, 328, 80);
       label(b.surface, SCENES[i], 24, 112, 230, 57, 28, WHITE, true);
       if (scene == i) icon(b.surface, R.drawable.check, 266, 126, 32, PEACH);
     }
     toggle(2, "clock", "Relógio e data", R.drawable.clock, 576);
     toggle(3, "tools", "Acesso rápido", R.drawable.sliders, 710);
+    ButtonBox test =
+        button(4, LEFT, 844, 1034, 104, 24, "Tela preta por 30 minutos", this::startBlackScreen);
+    test.surface.setBackground(box(0xd6232c3b, 24));
+    icon(test.surface, R.drawable.projecao, 32, 34, 36, WHITE);
+    label(test.surface, "Tela preta por 30 minutos", 94, 0, 520, 104, 30, WHITE, true);
+    label(test.surface, "Voltar para sair", 625, 0, 364, 104, 26, DIM, false)
+        .setGravity(Gravity.END | Gravity.CENTER_VERTICAL);
     label(
         content,
         "Na aba Aplicativos, segure OK em um app para alterar os favoritos.",
         LEFT,
-        871,
+        972,
         1340,
         56,
         27,
@@ -649,14 +666,14 @@ public class Main extends Activity {
               prefs.edit().putBoolean(key, !on).apply();
               render(2, r, 0);
             });
-    b.surface.setBackground(box(0xd6232c3b, 24, 1, 0x40ffffff));
+    b.surface.setBackground(box(0xd6232c3b, 24));
     icon(b.surface, id, 32, 34, 36, WHITE);
     label(b.surface, title, 94, 0, 740, 104, 30, WHITE, true);
     View track = new View(this);
-    track.setBackground(box(on ? PEACH : 0xff536071, 22, 0, 0));
+    track.setBackground(box(on ? PEACH : 0xff536071, 22));
     put(b.surface, track, 920, 30, 79, 44);
     View dot = new View(this);
-    dot.setBackground(box(on ? INK : WHITE, 16, 0, 0));
+    dot.setBackground(box(on ? INK : WHITE, 16));
     put(b.surface, dot, on ? 961 : 926, 36, 32, 32);
   }
 
@@ -720,7 +737,7 @@ public class Main extends Activity {
     put(root, layer, 0, 0, 1920, 1080);
     int h = 156 + names.size() * 98;
     FrameLayout p = frame();
-    p.setBackground(box(0xff182230, 38, 2, 0x40ffffff));
+    p.setBackground(box(0xff182230, 38));
     put(layer, p, 608, (1080 - h) / 2, 704, h);
     label(p, title, 48, 30, 608, 60, 36, WHITE, true);
     for (int i = 0; i < names.size(); i++) {
@@ -739,7 +756,7 @@ public class Main extends Activity {
                 dismiss();
                 commands.get(n).run();
               });
-      b.surface.setBackground(box(0x18ffffff, 17, 0, 0));
+      b.surface.setBackground(box(0x18ffffff, 17));
       label(b.surface, names.get(i), 28, 0, 572, 76, 28, WHITE, true);
     }
     actions.get(0).requestFocus();
@@ -761,7 +778,7 @@ public class Main extends Activity {
       FrameLayout panel, String text, int x, int w, boolean primary, Runnable action) {
     TextView b = label(panel, text, x, 33, w, 76, 27, primary ? INK : WHITE, true);
     b.setGravity(Gravity.CENTER);
-    b.setBackground(box(primary ? PEACH : 0x1affffff, 20, 1, 0x38ffffff));
+    b.setBackground(box(primary ? PEACH : 0x1affffff, 20));
     b.setOnClickListener(v -> action.run());
     return b;
   }
@@ -777,12 +794,11 @@ public class Main extends Activity {
     }
     for (ButtonBox b : rows.get(0)) b.setFocusable(false);
     current.paint(true);
-    current.setTranslationZ(px(12));
     current.animate().scaleX(1.075f).scaleY(1.075f).translationY(-px(7)).setDuration(140).start();
     for (int i = quickStart; i < content.getChildCount(); i++)
       content.getChildAt(i).setVisibility(View.GONE);
     FrameLayout p = frame();
-    p.setBackground(box(0xfa192333, 30, 2, 0x32ffffff));
+    p.setBackground(box(0xfa192333, 30));
     put(content, p, LEFT, 854, WIDTH, 142);
     label(p, current.app.title, 40, 24, 545, 51, 33, WHITE, true);
     positionLabel = label(p, "", 40, 74, 530, 43, 26, PEACH, true);
@@ -827,9 +843,32 @@ public class Main extends Activity {
   }
 
   @Override
+  public boolean dispatchTouchEvent(MotionEvent event) {
+    if (blackScreen || pendingLaunch != null) {
+      if (blackScreen && event.getActionMasked() == MotionEvent.ACTION_UP) resetDisplay();
+      return true;
+    }
+    return super.dispatchTouchEvent(event);
+  }
+
+  @Override
+  public boolean dispatchGenericMotionEvent(MotionEvent event) {
+    if (blackScreen || pendingLaunch != null) return true;
+    return super.dispatchGenericMotionEvent(event);
+  }
+
+  @Override
   public boolean dispatchKeyEvent(KeyEvent e) {
     int k = e.getKeyCode();
     boolean down = e.getAction() == KeyEvent.ACTION_DOWN;
+    if (blackScreen || pendingLaunch != null) {
+      if (k == KEYCODE_BACK || k == KEYCODE_DPAD_CENTER || k == KEYCODE_ENTER) {
+        if (e.getAction() == KeyEvent.ACTION_UP && !e.isCanceled()) resetDisplay();
+        return true;
+      }
+      if (k == KEYCODE_MENU || (k >= KEYCODE_DPAD_UP && k <= KEYCODE_DPAD_RIGHT)) return true;
+      return super.dispatchKeyEvent(e);
+    }
     if (current == null) return super.dispatchKeyEvent(e);
     boolean arrow =
         k == KEYCODE_DPAD_LEFT
@@ -907,9 +946,24 @@ public class Main extends Activity {
   }
 
   void open(Intent i) {
+    if (!resumed || pendingLaunch != null || blackScreen) return;
+    cancelKey();
+    Intent next = new Intent(i).addFlags(Intent.FLAG_ACTIVITY_NO_ANIMATION);
+    pendingLaunch = next;
+    root.invalidate();
+    // Present a clean frame before Android captures the outgoing task for the transition.
+    root.postOnAnimation(() -> root.postOnAnimation(() -> startAfterClear(next)));
+  }
+
+  void startAfterClear(Intent next) {
+    if (!resumed || pendingLaunch != next) return;
     try {
-      startActivity(i);
+      startActivity(next);
+      overridePendingTransition(0, 0);
+      // Vendor shortcuts sometimes handle the intent without pausing this activity.
+      handler.postDelayed(reveal, 1200);
     } catch (RuntimeException err) {
+      resetDisplay();
       message("Não foi possível abrir esta opção no projetor.");
     }
   }
