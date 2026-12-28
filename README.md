@@ -1,8 +1,8 @@
 # Lume para AC1041-X7
 
-Personalize o projetor com um comando no PowerShell. O kit inclui **Lume Home 1.2.1**, [controle Wi-Fi 1.6.0](https://github.com/diegooliveiraweb/lume-projetor), cinco traduções para português do Brasil, Configurar DNS e um perfil de 22 ajustes.
+Personalize o projetor com um comando no PowerShell. O kit inclui **Lume Home 1.2.2**, [controle Wi-Fi 1.6.0](https://github.com/diegooliveiraweb/lume-projetor), cinco traduções para português do Brasil, Configurar DNS e um perfil de 22 ajustes.
 
-[Baixar o kit](https://github.com/diegooliveiraweb/lume-ac1041-x7/releases/tag/v1.3.0) · [Revisar o instalador](https://raw.githubusercontent.com/diegooliveiraweb/lume-ac1041-x7/a59e66d71061030fc919dedead7a40d3c70f2ce0/Instalar.ps1) · [Ver os ajustes](docs/PERFIL.md) · [Controle para Android](https://github.com/diegooliveiraweb/lume-projetor/releases/download/v1.6.0/Lume-Android.apk)
+[Baixar o kit](https://github.com/diegooliveiraweb/lume-ac1041-x7/releases/tag/v1.3.1) · [Revisar o instalador](https://raw.githubusercontent.com/diegooliveiraweb/lume-ac1041-x7/acb63a97b80b5fd56845f765edc97ebfa578a828/Instalar.ps1) · [Ver os ajustes](docs/PERFIL.md) · [Controle para Android](https://github.com/diegooliveiraweb/lume-projetor/releases/download/v1.6.0/Lume-Android.apk)
 
 ![Lume Home na aba Personalizar, no AC1041-X7](docs/temas.png)
 
@@ -17,10 +17,10 @@ O instalador grava traduções em `/vendor/overlay`, define o Lume Home como tel
 ## Instalar com um comando
 
 1. Conecte o PC e o projetor à mesma rede de confiança. No projetor, habilite a depuração ADB pela rede nas opções do desenvolvedor e confira o IPv4 nas configurações de Wi-Fi. Uma conexão ADB USB já autorizada também funciona.
-2. Abra o Windows PowerShell 5.1 ou PowerShell 7 como usuário comum em um Windows com `curl.exe` e execução de scripts permitida. [Confira o código](https://raw.githubusercontent.com/diegooliveiraweb/lume-ac1041-x7/a59e66d71061030fc919dedead7a40d3c70f2ce0/Instalar.ps1) e cole a linha inteira.
+2. Abra o Windows PowerShell 5.1 ou PowerShell 7 como usuário comum em um Windows com `curl.exe` e execução de scripts permitida. [Confira o código](https://raw.githubusercontent.com/diegooliveiraweb/lume-ac1041-x7/acb63a97b80b5fd56845f765edc97ebfa578a828/Instalar.ps1) e cole a linha inteira.
 
 ```powershell
-$p=Join-Path $env:TEMP 'Lume-X7.ps1'; curl.exe -fsSL 'https://raw.githubusercontent.com/diegooliveiraweb/lume-ac1041-x7/a59e66d71061030fc919dedead7a40d3c70f2ce0/Instalar.ps1' -o $p; if($LASTEXITCODE -eq 0 -and (Get-FileHash $p).Hash -eq '0A73728EB5A9675D597F20C1DBF05DE3B62127AFCDC1490C80650EF5A161B719'){ & $p }else{ throw 'Falha ao verificar o instalador' }
+$p=Join-Path $env:TEMP 'Lume-X7.ps1'; curl.exe -fsSL 'https://raw.githubusercontent.com/diegooliveiraweb/lume-ac1041-x7/acb63a97b80b5fd56845f765edc97ebfa578a828/Instalar.ps1' -o $p; if($LASTEXITCODE -eq 0 -and (Get-FileHash $p).Hash -eq '6EA2B60E59FE329B08D2CBDB0FC3A37D5F2915F6FCC37C87D8CA022BAFB1A327'){ & $p }else{ throw 'Falha ao verificar o instalador' }
 ```
 
 3. Se o projetor ainda não estiver conectado por ADB, informe o IP quando solicitado. A porta padrão é 5555. Autorize o PC no projetor e aguarde a mensagem de conclusão.
@@ -33,7 +33,7 @@ O comando usa uma revisão fixa e verifica o SHA-256 antes de executar. O instal
 O modo abaixo verifica o pacote e mostra as mudanças previstas sem escrever no projetor.
 
 ```powershell
-$p=Join-Path $env:TEMP 'Lume-X7.ps1'; curl.exe -fsSL 'https://raw.githubusercontent.com/diegooliveiraweb/lume-ac1041-x7/a59e66d71061030fc919dedead7a40d3c70f2ce0/Instalar.ps1' -o $p; if($LASTEXITCODE -eq 0 -and (Get-FileHash $p).Hash -eq '0A73728EB5A9675D597F20C1DBF05DE3B62127AFCDC1490C80650EF5A161B719'){ & $p -Modo Verificar }else{ throw 'Falha ao verificar o instalador' }
+$p=Join-Path $env:TEMP 'Lume-X7.ps1'; curl.exe -fsSL 'https://raw.githubusercontent.com/diegooliveiraweb/lume-ac1041-x7/acb63a97b80b5fd56845f765edc97ebfa578a828/Instalar.ps1' -o $p; if($LASTEXITCODE -eq 0 -and (Get-FileHash $p).Hash -eq '6EA2B60E59FE329B08D2CBDB0FC3A37D5F2915F6FCC37C87D8CA022BAFB1A327'){ & $p -Modo Verificar }else{ throw 'Falha ao verificar o instalador' }
 ```
 
 ### Preservar DNS e apps ativos
@@ -41,7 +41,7 @@ $p=Join-Path $env:TEMP 'Lume-X7.ps1'; curl.exe -fsSL 'https://raw.githubusercont
 Para aplicar as demais personalizações e manter os apps existentes ativos, inclusive o EShare, sem mudar o DNS, use esta variante.
 
 ```powershell
-$p=Join-Path $env:TEMP 'Lume-X7.ps1'; curl.exe -fsSL 'https://raw.githubusercontent.com/diegooliveiraweb/lume-ac1041-x7/a59e66d71061030fc919dedead7a40d3c70f2ce0/Instalar.ps1' -o $p; if($LASTEXITCODE -eq 0 -and (Get-FileHash $p).Hash -eq '0A73728EB5A9675D597F20C1DBF05DE3B62127AFCDC1490C80650EF5A161B719'){ & $p -ManterDNS -ManterApps }else{ throw 'Falha ao verificar o instalador' }
+$p=Join-Path $env:TEMP 'Lume-X7.ps1'; curl.exe -fsSL 'https://raw.githubusercontent.com/diegooliveiraweb/lume-ac1041-x7/acb63a97b80b5fd56845f765edc97ebfa578a828/Instalar.ps1' -o $p; if($LASTEXITCODE -eq 0 -and (Get-FileHash $p).Hash -eq '6EA2B60E59FE329B08D2CBDB0FC3A37D5F2915F6FCC37C87D8CA022BAFB1A327'){ & $p -ManterDNS -ManterApps }else{ throw 'Falha ao verificar o instalador' }
 ```
 
 ## Gerenciador de arquivos
@@ -53,6 +53,10 @@ Abra **Acesso rápido → Arquivos**. O Lume Home dá preferência ao Arquivos +
 Os modos de verificação e restauração não baixam o Material Files. A restauração mantém os aplicativos instalados.
 
 ## Usar o Lume Home
+
+A versão 1.2.2 remove o sombreado das bordas do papel de parede e os contornos dos cartões. Um traço indica o item em foco. Ao abrir um app, a Home limpa o quadro antes da troca de janela.
+
+Em **Personalizar → Tela preta por 30 minutos**, você pode exibir um fundo preto para conferir a projeção. O projetor permanece ligado. Pressione **Voltar** ou **OK** para encerrar antes do prazo. O recurso é manual e não garante a remoção de marcas persistentes.
 
 - **Navegar** · Suba até a barra e passe pelas abas com ← e →. O conteúdo muda pelo foco. Use ↓ ou OK para entrar.
 - **Organizar** · Sobre um favorito, segure OK ou pressione Menu e escolha **Mover nos favoritos**. O destaque acompanha o app e o contador mostra a posição. Use ← e → ou clique no destino com o mouse. OK salva e Voltar cancela.
@@ -74,7 +78,7 @@ Se já usa o kit, atualize também o [app Android 1.6.0](https://github.com/dieg
 No mesmo PC e usuário Windows, execute esta linha. O backup inicial fica em `%LOCALAPPDATA%\LumeAC1041\perfil-*.json`. Guarde esse arquivo.
 
 ```powershell
-$p=Join-Path $env:TEMP 'Lume-X7.ps1'; curl.exe -fsSL 'https://raw.githubusercontent.com/diegooliveiraweb/lume-ac1041-x7/a59e66d71061030fc919dedead7a40d3c70f2ce0/Instalar.ps1' -o $p; if($LASTEXITCODE -eq 0 -and (Get-FileHash $p).Hash -eq '0A73728EB5A9675D597F20C1DBF05DE3B62127AFCDC1490C80650EF5A161B719'){ & $p -Modo Restaurar }else{ throw 'Falha ao verificar o instalador' }
+$p=Join-Path $env:TEMP 'Lume-X7.ps1'; curl.exe -fsSL 'https://raw.githubusercontent.com/diegooliveiraweb/lume-ac1041-x7/acb63a97b80b5fd56845f765edc97ebfa578a828/Instalar.ps1' -o $p; if($LASTEXITCODE -eq 0 -and (Get-FileHash $p).Hash -eq '6EA2B60E59FE329B08D2CBDB0FC3A37D5F2915F6FCC37C87D8CA022BAFB1A327'){ & $p -Modo Restaurar }else{ throw 'Falha ao verificar o instalador' }
 ```
 
 Esse modo reaplica os ajustes salvos, reativa os componentes anteriores, retorna ao launcher anterior quando disponível e remove as traduções adicionadas pelo kit. Mantém os aplicativos, suas versões e os pareamentos. Não restaura o firmware inteiro. Consulte as [condições de restauração](docs/PERFIL.md).
