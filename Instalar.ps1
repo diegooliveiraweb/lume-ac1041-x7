@@ -11,8 +11,8 @@ param(
 $ErrorActionPreference='Stop'
 $ProgressPreference='SilentlyContinue'
 $PSNativeCommandUseErrorActionPreference=$false
-$release='https://github.com/diegooliveiraweb/lume-ac1041-x7/releases/download/v1.3.1'
-$kitHash='0aa6e3e65956ea6296558ff7c5b1318d2d24e97753313a83443287ce33805bbc'
+$release='https://github.com/diegooliveiraweb/lume-ac1041-x7/releases/download/v1.4.0'
+$kitHash='ad98b6421ce3f53160ba28c7cab536fadc8c480bdb8264eff7e41c7a6c20b054'
 $toolsHash='4fe305812db074cea32903a489d061eb4454cbc90a49e8fea677f4b7af764918'
 $filesId='me.zhanghai.android.files'
 $plusId='com.alphainventor.filemanager'
@@ -355,7 +355,7 @@ try {
     [Net.ServicePointManager]::SecurityProtocol=$previousTLS -bor [Net.SecurityProtocolType]::Tls12
     Add-Type -AssemblyName System.IO.Compression.FileSystem
     New-Item -ItemType Directory -Path $temp -Force | Out-Null
-    Write-Host "Lume para AC1041-X7 | v1.3.1 | $Modo"
+    Write-Host "Lume para AC1041-X7 | v1.4.0 | $Modo"
     $adb=Get-BridgePath
     $device=Find-Projector
     Test-Projector
@@ -366,11 +366,11 @@ try {
     $hasher.Dispose()
     $backup=Join-Path $base ("perfil-"+$unit.Substring(0,16)+".json")
     if (!$Pacote) {
-        $Pacote="$base\Lume-AC1041-X7-1.3.1.zip"
+        $Pacote="$base\Lume-AC1041-X7-1.4.0.zip"
         if (Test-Path -LiteralPath $Pacote) {
             if ((Get-FileHash -LiteralPath $Pacote).Hash -ne $kitHash) {$Pacote="$temp\download.zip"}
         }
-        Get-CheckedFile "$release/Lume-AC1041-X7-1.3.1.zip" $Pacote $kitHash
+        Get-CheckedFile "$release/Lume-AC1041-X7-1.4.0.zip" $Pacote $kitHash
     }
     $Pacote=(Resolve-Path -LiteralPath $Pacote).Path
     if ((Get-FileHash -LiteralPath $Pacote).Hash -ne $kitHash) {throw 'Pacote invalido. Confira o SHA-256.'}
